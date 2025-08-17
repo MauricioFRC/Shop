@@ -9,14 +9,14 @@ public class CategoryMapping : IRegister
 {
     public void Register(TypeAdapterConfig config)
     {
-        config.NewConfig<Category, CategoryResponseDTO>()
+        config.NewConfig<Category, CategoryResponseDto>()
             .Map(dest => dest.CategoryId, src => src.Id)
             .Map(dest => dest.CategoryName, src => src.Name);
 
         config.NewConfig<CreateCategoryRequest, Category>()
             .Map(dest => dest.Name, src => src.CategoryName);
 
-        config.NewConfig<UpdateCategoryDTO, Category>()
+        config.NewConfig<UpdateCategoryDto, Category>()
             .Map(dest => dest.Name, src => src.CategoryName);
     }
 }

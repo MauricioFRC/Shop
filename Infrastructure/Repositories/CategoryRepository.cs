@@ -8,61 +8,51 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repositories;
 
-public class CategoryRepository : ICategoryRepository
+public class CategoryRepository(AplicationDbContext context) : ICategoryRepository
 {
-    private readonly AplicationDbContext _context;
-
-    public CategoryRepository(AplicationDbContext context)
+    public async Task<IReadOnlyList<Category>> GetCategories()
     {
-        _context = context;
+        return await context.Categories.AsNoTracking().ToListAsync();
     }
 
-    public IReadOnlyList<string> GetCategoriesName()
+    public async Task<Category> CreateCategory(Category category)
     {
-        return _context.Categories.Select(c => c.Name).ToList().AsReadOnly();
+        context.Categories.Add(category);
+        await context.SaveChangesAsync();
+        return category;
     }
 
-    public async Task<CategoryResponseDTO> CreateCategory(CreateCategoryRequest createCategoryRequest)
+    public async Task<CategoryResponseDto> UpdateCategory(int id, UpdateCategoryDto updateCategoryRequest)
     {
-        var category = createCategoryRequest.Adapt<Category>();
-
-        _context.Categories.Add(category);
-        await _context.SaveChangesAsync();
-
-        return category.Adapt<CategoryResponseDTO>();
-    }
-
-    public async Task<CategoryResponseDTO> UpdateCategory(int id, UpdateCategoryDTO updateCategoryRequest)
-    {
-        var updatedCategory = await _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
+        var updatedCategory = await context.Categories.FirstOrDefaultAsync(c => c.Id == id);
 
         updateCategoryRequest.Adapt(updatedCategory);
 
-        _context.Categories.Update(updatedCategory);
-        await _context.SaveChangesAsync();
+        context.Categories.Update(updatedCategory);
+        await context.SaveChangesAsync();
 
-        return updatedCategory.Adapt<CategoryResponseDTO>();
+        return updatedCategory.Adapt<CategoryResponseDto>();
     }
 
-    public async Task<CategoryResponseDTO> DeleteCategory(int id)
+    public async Task<CategoryResponseDto> DeleteCategory(int id)
     {
-        var deletedCategory = await _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
+        var deletedCategory = await context.Categories.FirstOrDefaultAsync(c => c.Id == id);
 
-        _context.Categories.Remove(deletedCategory);
-        await _context.SaveChangesAsync();
+        context.Categories.Remove(deletedCategory);
+        await context.SaveChangesAsync();
 
-        return deletedCategory.Adapt<CategoryResponseDTO>();
+        return deletedCategory.Adapt<CategoryResponseDto>();
     }
 
-    public async Task<CategoryResponseDTO> SearchCategory(int id)
+    public async Task<CategoryResponseDto> SearchCategory(int id)
     {
-        var searchCategory = await _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
-        return searchCategory.Adapt<CategoryResponseDTO>();
+        var searchCategory = await context.Categories.FirstOrDefaultAsync(c => c.Id == id);
+        return searchCategory.Adapt<CategoryResponseDto>();
     }
 
-    public async Task<List<CategoryResponseDTO>> ListCategories()
+    public async Task<List<CategoryResponseDto>> ListCategories()
     {
-        var categoryList = await _context.Categories.ToListAsync();
-        return categoryList.Adapt<List<CategoryResponseDTO>>();
+        var categoryList = await context.Categories.ToListAsync();
+        return categoryList.Adapt<List<CategoryResponseDto>>();
     }
 }

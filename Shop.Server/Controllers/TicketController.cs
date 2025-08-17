@@ -38,7 +38,7 @@ public class TicketController : BaseApiController
 
     // [Authorize(Roles = "Admin")]
     [HttpGet("get-ticket-by-priority")]
-    public async Task<IActionResult> GetTicketByPriority([FromQuery] EPriority priority, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetTicketByPriority([FromQuery] Priority priority, CancellationToken cancellationToken)
     {
         return Ok(await _ticketService.GetTicketByPriority(priority.ToString(), cancellationToken));
     }

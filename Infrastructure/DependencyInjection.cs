@@ -92,7 +92,7 @@ public static class DependencyInjection
         services.AddScoped<IValidator<CreatePaymentRequest>, CreatePaymentValidation>();
         services.AddScoped<IValidator<CreateProductRequest>, CreateProductValidation>();
         services.AddScoped<IValidator<CreateUserRequest>, CreateUserValidation>();
-        services.AddScoped<IValidator<UpdateCategoryDTO>, UpdateCategoryValidation>();
+        services.AddScoped<IValidator<UpdateCategoryDto>, UpdateCategoryValidation>();
         services.AddScoped<IValidator<UpdateOrderDetailDTO>, UpdateOrderDetailValidation>();
         services.AddScoped<IValidator<UpdateOrderDTO>, UpdateOrderValidation>();
         services.AddScoped<IValidator<UpdatePaymentDTO>, UpdatePaymentValidation>();

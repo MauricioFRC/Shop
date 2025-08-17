@@ -1,8 +1,8 @@
 ﻿namespace Infrastructure.Constanst;
 
-public enum EPriority
+public enum Priority
 {
-    Baja,
-    Media,
-    Alta
+    Low,
+    Medium,
+    High
 }

@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace Infrastructure.Validations.Category;
 
-public class UpdateCategoryValidation : AbstractValidator<UpdateCategoryDTO>
+public class UpdateCategoryValidation : AbstractValidator<UpdateCategoryDto>
 {
     public UpdateCategoryValidation()
     {

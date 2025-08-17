@@ -2,7 +2,7 @@
 
 namespace Shop.Server.Controllers;
 
-[Route("api/")]
+[Route("v1/api/")]
 public class BaseApiController : ControllerBase
 {
 }

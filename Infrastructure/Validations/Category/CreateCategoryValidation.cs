@@ -12,5 +12,11 @@ public class CreateCategoryValidation : AbstractValidator<CreateCategoryRequest>
             .NotNull()
             .MaximumLength(60)
             .MinimumLength(3);
+
+        RuleFor(x => x.CategoryDescription)
+.NotEmpty()
+.MaximumLength(150)
+.MinimumLength(10);
+
     }
 }

@@ -4,62 +4,56 @@ using Core.Interfaces.Repository;
 using Core.Interfaces.Service;
 using Core.Request;
 using Mapster;
+using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Services;
 
-public class CategoryService : ICategoryService
+public class CategoryService(ICategoryRepository categoryRepository, ILogger<CategoryService> logger) : ICategoryService
 {
-    private readonly ICategoryRepository _categoryRepository;
-
-    public CategoryService(ICategoryRepository categoryRepository)
+    public async Task<IReadOnlyList<CategoryResponseDto>> GetCategories()
     {
-        _categoryRepository = categoryRepository;
+        logger.LogInformation("Getting categories");
+        var categories = await categoryRepository.GetCategories();
+
+        if (categories.Count != 0) return [];
+        logger.LogInformation("Get categories name successful {@Categories}", categories);
+
+        return categories.Adapt<List<CategoryResponseDto>>();
     }
 
-    public IReadOnlyList<string> GetCategoriesName()
+    public async Task<CategoryResponseDto> CreateCategory(CreateCategoryRequest createCategoryRequest)
     {
-        var categories = _categoryRepository.GetCategoriesName().ToList().AsReadOnly();
-        if (categories.Count != 0)
-            throw new Exception("La lista no contiene ninguna categoria");
-
-        return categories;
-    }
-
-    public async Task<CategoryResponseDTO> CreateCategory(CreateCategoryRequest createCategoryRequest)
-    {
+        logger.LogInformation("Start creating a new category {@Category}", createCategoryRequest);
         var createCategory = createCategoryRequest.Adapt<Category>();
 
-        await _categoryRepository.CreateCategory(createCategoryRequest);
+        await categoryRepository.CreateCategory(createCategory);
 
-        return createCategory == null 
-            ? throw new Exception("No se pudo crear la categoria.") 
-            : createCategory.Adapt<CategoryResponseDTO>();
+        return createCategory == null
+            ? throw new Exception("Cant create category")
+            : createCategory.Adapt<CategoryResponseDto>();
     }
 
-    public async Task<CategoryResponseDTO> UpdateCategory(int id, UpdateCategoryDTO updateCategoryDTO)
+    public async Task<CategoryResponseDto> UpdateCategory(int id, UpdateCategoryDto updateCategoryDTO)
     {
-        var updatedCategory = await _categoryRepository.UpdateCategory(id, updateCategoryDTO);
+        var updatedCategory = await categoryRepository.UpdateCategory(id, updateCategoryDTO);
         return updatedCategory ?? throw new Exception("No se encontró el id");
     }
 
-    public async Task<CategoryResponseDTO> DeleteCategory(int id)
+    public async Task<CategoryResponseDto> DeleteCategory(int id)
     {
         ValidateId(id);
-        var deletedCategory = await _categoryRepository.DeleteCategory(id);
+        var deletedCategory = await categoryRepository.DeleteCategory(id);
         return deletedCategory ?? throw new Exception($"No se encontró la categoria con el id {id}.");
     }
 
-    public async Task<CategoryResponseDTO> SearchCategory(int id)
+    public async Task<CategoryResponseDto?> SearchCategory(int id)
     {
         ValidateId(id);
-        var searchCategory = await _categoryRepository.SearchCategory(id);
-        return searchCategory ?? throw new Exception($"No se encontró la categoria con el id: {id}.");
-    }
-
-    public async Task<List<CategoryResponseDTO>> ListCategories()
-    {
-        var categoryList = await _categoryRepository.ListCategories();
-        return categoryList ?? throw new Exception("La lista esta vacia.");
+        logger.LogInformation("Start searching category by id {Id}", id);
+        var category = await categoryRepository.SearchCategory(id);
+        if (category == null) return null;
+        logger.LogInformation("Search category by id {Id} successful {@Category}", id, category);
+        return category;
     }
 
     private static void ValidateId(int id)
